@@ -23,12 +23,21 @@ class immortal : public T
 public:
 
 	using T::T;
-	using T::operator=;
+
+	// Inherited copy and move constructors of T are not used to construct immortal from T.
+
+	constexpr immortal(const T& value) : T(value) {}
+	constexpr immortal(T&& value) : T(std::move(value)) {}
+
+	// Copy would be immortal too (auto x = global): copy to T instead.
 
 	immortal(const immortal&) = delete;
-	immortal& operator=(const immortal&) = delete;
 	immortal(immortal&&) = delete;
-	immortal& operator=(immortal&&) = delete;
+
+	using T::operator=;
+
+	immortal& operator=(const immortal&) = default;
+	immortal& operator=(immortal&&) = default;
 
 	~immortal()
 	{
