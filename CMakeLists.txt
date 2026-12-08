@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.28...4.5)
 
-project(scapix-core VERSION 2.6.0 LANGUAGES CXX)
+project(scapix-core VERSION 2.7.0 LANGUAGES CXX)
 
 add_library(scapix_core INTERFACE)
 add_library(scapix::core ALIAS scapix_core)
