@@ -69,13 +69,25 @@ struct fixed_string
 	constexpr bool operator == (const fixed_string<CharT, M>& rhs) const noexcept { return std::basic_string_view<CharT>(*this) == rhs; }
 	constexpr bool operator == (string_literal<CharT> auto&& rhs) const noexcept { return *this == scapix::fixed_string(rhs); }
 
+	// Pointer to null-terminated string: compared by contents. Built-in operators would compare addresses.
+
+	template <typename T>
+		requires std::same_as<T, const CharT*> || std::same_as<T, CharT*>
+	constexpr bool operator == (const T& rhs) const noexcept { return std::basic_string_view<CharT>(*this) == rhs; }
+	friend auto operator <=> (const fixed_string&, const CharT*) = delete;
+
 	constexpr std::size_t size() const noexcept { return N; }
 	constexpr const CharT* data() const noexcept { return content; }
 	constexpr const CharT* begin() const noexcept { return content; }
 	constexpr const CharT* end() const noexcept { return content + N; }
 	constexpr CharT operator[](std::size_t i) const noexcept { return content[i]; }
 	constexpr operator std::basic_string_view<CharT>() const noexcept { return { content, N }; }
-	constexpr operator const CharT*() const noexcept { return content; }
+
+	// Template: not used by built-in operators (a < b, a + 1), conditions (if (a)) and delete,
+	// and not ambiguous with operator[] for int index on 32-bit platforms.
+
+	template <std::same_as<const CharT*> T>
+	constexpr operator T() const noexcept { return content; }
 };
 
 template <character CharT, std::size_t N>
